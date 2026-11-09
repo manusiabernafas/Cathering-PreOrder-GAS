@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login .frame { width: min(440px, 100%); padding: 28px; display: grid; gap: 14px; }
+    header { border-bottom: 2px dashed rgba(243, 239, 228, .25); }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+    header h1 { font-size: 32px; color: var(--yellow); }
+    nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 18px 0; }
+    nav.tabs button { border: 2px dashed rgba(243, 239, 228, .4); background: transparent; color: var(--chalk); border-radius: 30px; padding: 8px 18px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+    nav.tabs button.on { background: var(--yellow); color: var(--board3); border-style: solid; border-color: var(--yellow); }
+    .pane { display: none; padding-bottom: 50px; }
+    .pane.on { display: block; }
+    .bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stats div { border: 2px dashed rgba(243, 239, 228, .35); border-radius: 16px; padding: 14px 16px; }
+    .stats b { display: block; font-family: "Cabin Sketch"; font-size: 40px; line-height: 1; color: var(--yellow); }
+    .stats small { color: var(--dim); font-weight: 700; }
+    .two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: start; }
+    .box { border: 2px dashed rgba(243, 239, 228, .35); border-radius: 18px; padding: 18px 20px; }
+    .box h2 { font-size: 30px; color: var(--yellow); margin-bottom: 10px; }
+    .pm { display: grid; grid-template-columns: 1fr 90px; gap: 6px 12px; align-items: center; padding: 10px 0; border-bottom: 1px dashed rgba(243, 239, 228, .25); }
+    .pm .nm b { font-family: "Cabin Sketch"; font-size: 24px; display: block; line-height: 1.1; }
+    .pm .nm small { color: var(--dim); }
+    .pm .big { font-family: "Cabin Sketch"; font-size: 44px; color: var(--yellow); text-align: right; line-height: 1; }
+    .pm .meter { grid-column: 1 / -1; height: 8px; border: 1.5px solid rgba(243, 239, 228, .5); border-radius: 6px; overflow: hidden; }
+    .pm .meter i { display: block; height: 100%; background: var(--green); }
+    .pm .kq { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); }
+    .pm .kq input[type=number] { width: 80px; min-height: 34px; padding: 4px 8px; }
+    .pm .kq input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--yellow); vertical-align: -3px; }
+    .pm .kq label { display: inline-flex; align-items: center; gap: 6px; }
+    .ar h3 { font-size: 24px; color: var(--pink); margin: 14px 0 4px; }
+    .od { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 10px 0; border-bottom: 1px dashed rgba(243, 239, 228, .25); }
+    .od .it { color: var(--dim); font-size: 14px; }
+    .od .act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: start; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; border-bottom: 2px dashed rgba(243, 239, 228, .35); padding: 8px 6px; }
+    .tbl td { border-bottom: 1px dashed rgba(243, 239, 228, .2); padding: 10px 6px; vertical-align: top; }
+    .tblwrap { overflow-x: auto; }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 180px; border-bottom: 2px solid var(--chalk); }
+    .bars div { flex: 1; background: var(--yellow); border-radius: 4px 4px 0 0; min-width: 3px; position: relative; }
+    .bars div:nth-child(odd) { background: var(--pink); }
+    .bars div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--chalk); color: var(--board3); font-size: 11px; padding: 2px 6px; border-radius: 6px; white-space: nowrap; margin-bottom: 4px; z-index: 2; }
+    .rank { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed rgba(243, 239, 228, .2); }
+    .l3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 22px; }
+
+    /* Label cetak */
+    #labels { display: none; }
+    @media print {
+      body { background: #fff; color: #000; }
+      body > *:not(#labels) { display: none !important; }
+      #labels { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6mm; padding: 6mm; font-family: Karla, sans-serif; }
+      .lb { border: 1.5px dashed #000; padding: 4mm; break-inside: avoid; font-size: 11pt; }
+      .lb b.n { font-size: 15pt; display: block; }
+      .lb .a { font-size: 10pt; }
+      .lb .k { float: right; font-weight: 700; }
+    }
+    @media (max-width: 900px) { .two, .l3 { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form class="frame" id="fLogin">
+      <h1 style="font-size:44px;color:var(--yellow)">Dapur</h1>
+      <div class="dim">Masuk untuk melihat rekap masak dan antar.</div>
+      <input class="input" type="password" name="password" placeholder="Password admin" required autocomplete="current-password">
+      <button class="btn" id="btnLogin">Masuk</button>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <header><div class="wrap">
+      <h1 id="judul">Dapur</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line sm" href="<?= urlApp ?>" target="_blank">Landing page</a><button class="btn line sm" id="btnKeluar">Keluar</button></div>
+    </div></header>
+    <div class="wrap">
+      <nav class="tabs" id="tabs">
+        <button data-t="dapur" class="on" data-i="chef">Rekap dapur</button>
+        <button data-t="pesanan" data-i="bag">Pesanan</button>
+        <button data-t="menu" data-i="cal">Menu</button>
+        <button data-t="lap" data-i="heart">Laporan</button>
+      </nav>
+
+      <section class="pane on" id="p-dapur">
+        <div class="bar">
+          <label class="field" style="width:220px"><span>Tanggal antar</span><select class="input" id="tgl"></select></label>
+          <button class="btn line sm" id="btnLabel"><span id="icPr"></span>Cetak label</button>
+          <button class="btn line sm" id="btnCsv"><span id="icDl"></span>CSV</button>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="two"><div class="box"><h2>Masak berapa?</h2><div id="porsi"></div></div><div class="box ar"><h2>Rute antar</h2><div id="antar"></div></div></div>
+      </section>
+
+      <section class="pane" id="p-pesanan">
+        <div class="bar">
+          <label class="field" style="flex:1;min-width:200px"><span>Cari</span><input class="input" id="q" placeholder="kode, nama, atau nomor HP"></label>
+          <label class="field" style="width:180px"><span>Status</span><select class="input" id="fSt"><option value="">Semua</option><option>Baru</option><option>Dikonfirmasi</option><option>Dibatalkan</option></select></label>
+          <label class="field" style="width:180px"><span>Bayar</span><select class="input" id="fBy"><option value="">Semua</option><option>Belum</option><option>Lunas</option></select></label>
+          <button class="btn sm" id="btnCari">Tampilkan</button>
+        </div>
+        <div class="tblwrap"><table class="tbl" id="tPes"></table></div>
+      </section>
+
+      <section class="pane" id="p-menu">
+        <div class="box" style="margin-bottom:20px"><h2>Salin menu</h2><div class="bar" style="margin:0"><label class="field" style="width:200px"><span>Dari tanggal</span><select class="input" id="sDari"></select></label><label class="field" style="width:200px"><span>Ke tanggal</span><input class="input" type="date" id="sKe"></label><button class="btn sm" id="btnSalin">Salin</button></div>
+          <p class="dim" style="margin:12px 0 0;font-size:14px">Menu lengkap (nama, harga, deskripsi, tag) diatur di sheet <b>Menu</b>, satu baris per menu per tanggal. Kuota dan status aktif bisa diubah cepat di tab Rekap dapur.</p></div>
+      </section>
+
+      <section class="pane" id="p-lap"><div id="lap"></div></section>
+    </div>
+  </div>
+  <div id="labels"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOKEN = null, D = null;
+    try { TOKEN = sessionStorage.getItem('tok_dapur'); } catch (e) {}
+    $$('#tabs button').forEach(function (b) { b.insertAdjacentHTML('afterbegin', IK[b.dataset.i]); });
+    $('#icPr').innerHTML = IK.printer; $('#icDl').innerHTML = IK.dl;
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', e.target.password.value).then(function (t) { TOKEN = t; try { sessionStorage.setItem('tok_dapur', t); } catch (x) {} return muat(); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnKeluar').onclick = function () { try { sessionStorage.removeItem('tok_dapur'); } catch (x) {} location.reload(); };
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    function muat(tgl) {
+      return rpc('getDapur', TOKEN, tgl || $('#tgl').value).then(function (d) {
+        D = d; $('#vLogin').hidden = true; $('#vApp').hidden = false; $('#judul').textContent = d.nama;
+        var opsi = d.tanggalAda.map(function (t) { return '<option value="' + t + '"' + (t === d.tanggal ? ' selected' : '') + '>' + esc(tglHari(t)) + (t === d.hariIni ? ' (hari ini)' : '') + '</option>'; }).join('');
+        $('#tgl').innerHTML = opsi; $('#sDari').innerHTML = opsi;
+        var omzet = d.antar.reduce(function (a, o) { return a + o.item.reduce(function (s, i) { return s + i.subtotal; }, 0); }, 0);
+        $('#stats').innerHTML = '<div><b>' + d.totalPorsi + '</b><small>porsi dimasak</small></div><div><b>' + d.antar.length + '</b><small>alamat antar</small></div><div><b>' + rb(omzet) + '</b><small>nilai menu</small></div><div><b>' + d.belumBayar + '</b><small>belum bayar (non-COD)</small></div>';
+        $('#porsi').innerHTML = d.menu.length ? d.menu.map(function (m) {
+          return '<div class="pm"><span class="nm"><b>' + esc(m.nama) + '</b><small>' + esc(m.kategori) + ' &middot; ' + rupiah(m.harga) + (m.aktif ? '' : ' &middot; <span class="pk">nonaktif</span>') + '</small></span><span class="big">' + m.porsi + '</span>' +
+            '<span class="meter"><i style="width:' + (m.kuota ? Math.min(100, m.porsi / m.kuota * 100) : 0) + '%"></i></span><span class="kq">kuota <input class="input" type="number" min="0" value="' + m.kuota + '" data-kode="' + esc(m.kode) + '"> <label><input type="checkbox" data-aktif="' + esc(m.kode) + '"' + (m.aktif ? ' checked' : '') + '> aktif</label></span></div>';
+        }).join('') : '<p class="dim">Belum ada menu di tanggal ini.</p>';
+        var grup = {}; d.antar.forEach(function (o) { (grup[o.areaNama] = grup[o.areaNama] || []).push(o); });
+        $('#antar').innerHTML = d.antar.length ? Object.keys(grup).map(function (a) {
+          return '<h3>' + esc(a) + ' (' + grup[a].length + ')</h3>' + grup[a].map(function (o) {
+            var pesan = 'Halo ' + o.nama + ', pesanan ' + o.id + ' dari ' + D.nama + ' sedang diantar ke ' + o.alamat + '. Estimasi tiba jam ' + D.jamAntar + '.' + (o.metode === 'COD' ? ' Total bayar di tempat ' + rupiah(o.total) + '.' : '');
+            return '<div class="od"><span><b>' + esc(o.nama) + '</b> <span class="dim">' + esc(o.id) + '</span><br><span class="it">' + esc(o.alamat) + '</span><br><span class="it">' + o.item.map(function (i) { return i.qty + 'x ' + esc(i.nama); }).join(', ') + (o.catatan ? ' &middot; <span class="y">' + esc(o.catatan) + '</span>' : '') + '</span></span>' +
+              '<span class="act"><span class="tag ' + (o.bayar === 'Lunas' ? 'gr' : o.metode === 'COD' ? 'bl' : 'pk') + '">' + (o.bayar === 'Lunas' ? 'Lunas' : o.metode === 'COD' ? 'COD' : 'Belum bayar') + '</span><a class="btn line sm" target="_blank" href="https://wa.me/' + esc(o.hp) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'Kabari</a></span></div>';
+          }).join('');
+        }).join('') : '<p class="dim">Belum ada pesanan untuk tanggal ini.</p>';
+        $('#labels').innerHTML = d.antar.map(function (o) { return '<div class="lb"><span class="k">' + esc(o.id) + '</span><b class="n">' + esc(o.nama) + '</b><div class="a">' + esc(o.areaNama) + ' &middot; ' + esc(o.alamat) + '</div><div>' + o.item.map(function (i) { return i.qty + 'x ' + esc(i.nama); }).join('<br>') + '</div>' + (o.catatan ? '<div><i>' + esc(o.catatan) + '</i></div>' : '') + '<div class="a">' + (o.bayar === 'Lunas' ? 'LUNAS' : o.metode === 'COD' ? 'COD ' + rupiah(o.total) : 'BELUM BAYAR') + '</div></div>'; }).join('');
+      }).catch(gagal);
+    }
+    $('#tgl').onchange = function () { muat($('#tgl').value); };
+    $('#porsi').addEventListener('change', function (e) {
+      var i = e.target, kode = i.dataset.kode || i.dataset.aktif; if (!kode) return;
+      var row = i.closest('.pm'), kuota = $('input[type=number]', row).value, aktif = $('input[type=checkbox]', row).checked;
+      rpc('setKuota', TOKEN, D.tanggal, kode, kuota, aktif).then(function (r) { toast('Kuota ' + r.kuota + (r.aktif ? '' : ', menu dinonaktifkan') + '.'); muat(D.tanggal); }).catch(function (e) { gagal(e); muat(D.tanggal); });
+    });
+    $('#btnLabel').onclick = function () { if (!D.antar.length) return toast('Belum ada pesanan.', true); window.print(); };
+    $('#btnCsv').onclick = function () { rpc('eksporPesanan', TOKEN, D.tanggal).then(function (c) { unduh(c, 'pesanan-' + D.tanggal + '.csv'); }).catch(gagal); };
+
+    function pesanan() {
+      rpc('getPesanan', TOKEN, { q: $('#q').value, status: $('#fSt').value, bayar: $('#fBy').value }).then(function (rows) {
+        $('#tPes').innerHTML = '<tr><th>Kode</th><th>Pemesan</th><th>Antar</th><th>Isi</th><th>Total</th><th>Status</th><th></th></tr>' + (rows.length ? rows.map(function (o) {
+          return '<tr><td><b>' + esc(o.id) + '</b><br><span class="dim">' + esc(o.dibuat) + '</span></td><td><b>' + esc(o.nama) + '</b><br><a target="_blank" href="https://wa.me/' + esc(o.hp) + '">' + esc(o.hp) + '</a><br><span class="dim">' + esc(o.area) + '</span></td>' +
+            '<td>' + o.tanggal.map(function (t) { return esc(tglHari(t)); }).join('<br>') + '</td><td class="dim">' + o.item.map(function (i) { return i.qty + 'x ' + esc(i.nama); }).join('<br>') + '</td>' +
+            '<td><b>' + rupiah(o.total) + '</b><br><span class="dim">' + esc(o.metode) + '</span></td><td><span class="tag ' + (o.status === 'Dibatalkan' ? 'pk' : o.status === 'Dikonfirmasi' ? 'gr' : 'y') + '">' + esc(o.status) + '</span><br><span class="tag ' + (o.bayar === 'Lunas' ? 'gr' : 'pk') + '" style="margin-top:4px">' + esc(o.bayar) + '</span></td>' +
+            '<td>' + (o.status !== 'Dibatalkan' ? (o.bayar !== 'Lunas' ? '<button class="btn sm" data-a="lunas" data-id="' + esc(o.id) + '">Lunas</button> ' : '') + (o.status === 'Baru' ? '<button class="btn line sm" data-a="konfirmasi" data-id="' + esc(o.id) + '">Konfirmasi</button> ' : '') + '<button class="btn line sm" data-a="batal" data-id="' + esc(o.id) + '">Batal</button>' : '') + '</td></tr>';
+        }).join('') : '<tr><td colspan="7" class="dim">Tidak ada pesanan.</td></tr>');
+      }).catch(gagal);
+    }
+    $('#btnCari').onclick = pesanan; $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') pesanan(); });
+    $('#tPes').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.dataset.a === 'batal' && !confirm('Batalkan pesanan ' + b.dataset.id + '? Kuota porsinya akan dikembalikan.')) return;
+      b.disabled = true;
+      rpc('setPesanan', TOKEN, b.dataset.id, b.dataset.a).then(function (r) { toast(r.id + ': ' + r.status + ' / ' + r.bayar); pesanan(); muat(D.tanggal); }).catch(gagal);
+    });
+
+    $('#btnSalin').onclick = function () {
+      rpc('salinMenu', TOKEN, $('#sDari').value, $('#sKe').value).then(function (r) { toast(r.jumlah + ' menu disalin ke ' + tglHari(r.ke) + '.'); muat(D.tanggal); }).catch(gagal);
+    };
+
+    function laporan() {
+      rpc('getLaporan', TOKEN).then(function (L) {
+        var mx = Math.max.apply(null, L.perHari.map(function (d) { return d.omzet; }).concat([1])), a = L.angka;
+        $('#lap').innerHTML = '<div class="stats"><div><b>' + rb(Math.round(a.omzet / 1000) * 1000) + '</b><small>omzet 30 hari</small></div><div><b>' + a.porsi.toLocaleString('id-ID') + '</b><small>porsi terkirim</small></div><div><b>' + a.pelanggan + '</b><small>pelanggan (' + a.pesanan + ' pesanan)</small></div><div><b>' + rb(Math.round(a.belumBayar / 1000) * 1000) + '</b><small>belum dibayar</small></div></div>' +
+          '<div class="box"><h2>Omzet per hari antar</h2><div class="bars">' + L.perHari.map(function (d) { return '<div style="height:' + Math.max(1, d.omzet / mx * 100) + '%" data-t="' + esc(tglHari(d.tanggal)) + ': ' + rupiah(d.omzet) + ', ' + d.porsi + ' porsi"></div>'; }).join('') + '</div></div>' +
+          '<div class="l3"><div class="box"><h2>Menu terlaris</h2>' + L.menu.map(function (m) { return '<div class="rank"><span>' + esc(m.nama) + '</span><b>' + m.porsi + ' porsi</b></div>'; }).join('') + '</div>' +
+          '<div class="box"><h2>Area</h2>' + L.area.map(function (x) { return '<div class="rank"><span>' + esc(x.nama) + '</span><b>' + x.pesanan + '</b></div>'; }).join('') + '</div>' +
+          '<div class="box"><h2>Pelanggan setia</h2>' + L.pelanggan.map(function (p) { return '<div class="rank"><span>' + esc(p.nama) + ' <span class="dim">' + p.pesanan + 'x</span></span><b>' + rb(p.total) + '</b></div>'; }).join('') + '</div></div>';
+      }).catch(gagal);
+    }
+
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
+      if (b.dataset.t === 'pesanan') pesanan();
+      if (b.dataset.t === 'lap') laporan();
+    });
+    if (TOKEN) muat();
+  </script>
+</body>
+</html>

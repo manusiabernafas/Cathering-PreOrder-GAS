@@ -1,0 +1,102 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board: #1d3a2d; --board2: #234536; --board3: #18301f; --frame: #8a5a32; --frame2: #6e4626;
+    --chalk: #f3efe4; --dim: #b8c7bb; --yellow: #ffe08a; --pink: #f7a8b8; --blue: #a6d8ea; --green: #b9e3a4; --orange: #f6b67a;
+    --paper: #fbf5e6; --ink: #2a2a24; --red: #d9534f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Karla", system-ui, sans-serif; background: var(--board); color: var(--chalk); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  h1, h2, h3, .chalk { font-family: "Cabin Sketch", cursive; font-weight: 700; margin: 0; line-height: 1.05; letter-spacing: .01em; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--yellow); }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 0 18px; }
+  .dim { color: var(--dim); }
+  .y { color: var(--yellow); } .pk { color: var(--pink); } .bl { color: var(--blue); } .gr { color: var(--green); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px; border: 2px solid var(--yellow); background: var(--yellow); color: var(--board3); font-weight: 800; font-size: 16px; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; text-decoration: none; white-space: nowrap; }
+  .btn:hover { background: var(--chalk); border-color: var(--chalk); }
+  .btn.line { background: transparent; color: var(--chalk); border-color: var(--chalk); border-style: dashed; }
+  .btn.line:hover { background: var(--board2); }
+  .btn.pink { background: var(--pink); border-color: var(--pink); }
+  .btn.sm { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .input { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px dashed rgba(243, 239, 228, .45); background: var(--board3); color: var(--chalk); font-size: 16px; border-radius: 10px; outline: none; }
+  .input::placeholder { color: #7f9586; }
+  .input:focus { border-color: var(--yellow); border-style: solid; }
+  select.input option { background: var(--board3); }
+  textarea.input { min-height: 80px; resize: vertical; }
+  .field { display: block; }
+  .field > span { display: block; font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+
+  /* Bingkai kayu papan tulis */
+  .frame { border: 14px solid var(--frame); border-radius: 6px; background: var(--board2); box-shadow: inset 0 0 0 2px var(--frame2), 0 10px 0 -2px var(--frame2); position: relative; }
+  .tray { position: absolute; left: 10%; right: 10%; bottom: -26px; height: 12px; background: var(--frame2); border-radius: 0 0 6px 6px; }
+  .tray i { position: absolute; top: -6px; height: 7px; width: 34px; border-radius: 3px; background: var(--chalk); }
+  .dashline { border: 0; border-top: 2px dashed rgba(243, 239, 228, .3); margin: 0; }
+  .leader { display: flex; align-items: baseline; gap: 8px; }
+  .leader .dots { flex: 1; border-bottom: 2px dotted rgba(243, 239, 228, .45); transform: translateY(-5px); min-width: 20px; }
+  .tag { display: inline-block; padding: 1px 10px; border: 1.5px solid currentColor; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 99; background: var(--chalk); color: var(--board3); border-radius: 12px; padding: 12px 18px; font-weight: 700; display: none; max-width: calc(100% - 32px); }
+  .toast.err { background: var(--pink); }
+  dialog { border: 10px solid var(--frame); border-radius: 6px; padding: 0; width: min(640px, calc(100% - 20px)); background: var(--board2); color: var(--chalk); }
+  dialog::backdrop { background: rgba(10, 20, 14, .75); }
+  .dhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 2px dashed rgba(243, 239, 228, .3); }
+  .dhead h3 { font-size: 30px; color: var(--yellow); }
+  .dhead button { background: none; border: 2px dashed var(--chalk); border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--chalk); }
+  .dbody { padding: 18px; display: grid; gap: 14px; max-height: 78vh; overflow-y: auto; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .frame { border-width: 9px; } }
+</style>
+<script>
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(msg, err) { var t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 4200); }
+  function rpc(fn) { var a = [].slice.call(arguments, 1); return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, a); }); }
+  function rupiah(n) { return 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID'); }
+  function rb(n) { return n % 1000 ? rupiah(n) : (n / 1000) + 'rb'; }
+  var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI_P = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  function tglObj(t) { var p = t.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function tglHari(t) { var d = tglObj(t); return HARI_P[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()]; }
+  function unduh(csv, nama) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = nama; a.click(); }
+  // Ikon garis (gaya Lucide)
+  var IK = {
+    bag: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
+    clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    truck: '<svg class="ico" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38a1 1 0 0 0-.78-.38H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+    leaf: '<svg class="ico" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    flame: '<svg class="ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    chef: '<svg class="ico" viewBox="0 0 24 24"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1ZM6 17h12"/></svg>',
+    check: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    x: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    plus: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    minus: '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+    msg: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    pin: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    cal: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    search: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    heart: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+    printer: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    dl: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+    copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+  };
+  // Coretan kapur (SVG garis)
+  var DOODLE = {
+    under: function (c) { return '<svg viewBox="0 0 300 22" preserveAspectRatio="none" style="width:100%;height:18px;display:block"><path d="M4 14 C 60 4, 120 20, 180 10 S 270 6, 296 12" fill="none" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/><path d="M30 18 C 100 12, 160 20, 250 15" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></svg>'; },
+    bowl: function (c) { return '<svg viewBox="0 0 120 110" width="120" height="110" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 58h96c-2 24-22 40-48 40S14 82 12 58z"/><path d="M44 98h32"/><path d="M38 46c4-8 12-12 22-12s18 4 22 12"/><path d="M46 28c-4-6 4-10 0-16M60 26c-4-6 4-10 0-16M74 28c-4-6 4-10 0-16"/><path d="M84 40l18-26M92 42l18-24"/></svg>'; },
+    star: function (c, s) { s = s || 34; return '<svg viewBox="0 0 40 40" width="' + s + '" height="' + s + '" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-linecap="round"><path d="M20 4v32M4 20h32M9 9l22 22M31 9 9 31"/></svg>'; },
+    arrow: function (c) { return '<svg viewBox="0 0 120 60" width="110" height="56" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 44c30-30 70-36 100-14"/><path d="M92 18l14 12-16 6"/></svg>'; },
+    leafy: function (c) { return '<svg viewBox="0 0 80 80" width="70" height="70" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 66C14 34 34 14 66 14c0 32-20 52-52 52z"/><path d="M14 66 50 30M30 50h12M38 42V30"/></svg>'; },
+    circle: function (c) { return '<svg viewBox="0 0 200 90" preserveAspectRatio="none" style="position:absolute;inset:-14px -22px;width:calc(100% + 44px);height:calc(100% + 28px);pointer-events:none" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round"><path d="M100 6C40 6 6 24 8 46s46 38 98 36 88-16 86-40S150 4 92 10"/></svg>'; }
+  };
+</script>
